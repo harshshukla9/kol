@@ -4,6 +4,10 @@ import { connectDB } from "./db";
 import { Profile } from "./models/Profile";
 import { Wallet } from "./models/Wallet";
 import { PnlSnapshot } from "./models/PnlSnapshot";
+import {
+  fetchTwitterProfileAvatar,
+  twitterAvatarFromHandle,
+} from "./twitterAvatar";
 
 export interface KolSheetRow {
   username: string;
@@ -86,15 +90,39 @@ export async function importKolSheetRows(rows: KolSheetRow[]): Promise<ImportRes
 
       let profile = await Profile.findOne({ username: row.username });
 
+      const twitterProfile = await fetchTwitterProfileAvatar(row.username);
+      const avatarUrl =
+        twitterProfile?.avatarUrl ?? twitterAvatarFromHandle(row.username);
+      const displayName = twitterProfile?.displayName ?? `@${row.username}`;
+
       if (!profile) {
         profile = await Profile.create({
           xId: sheetXId(row.username),
           username: row.username,
-          displayName: `@${row.username}`,
-          avatarUrl: "",
+          displayName,
+          avatarUrl,
+          referralPoints: 0,
+          referralCount: 0,
         });
         result.createdProfiles++;
       } else if (profile.xId.startsWith("sheet:")) {
+        // Refresh avatar / display name for sheet-imported KOLs when missing or placeholder
+        const needsAvatar = !profile.avatarUrl?.trim();
+        const needsName =
+          !profile.displayName ||
+          profile.displayName === `@${row.username}` ||
+          profile.displayName === row.username;
+        if (needsAvatar || needsName) {
+          await Profile.updateOne(
+            { _id: profile._id },
+            {
+              $set: {
+                ...(needsAvatar ? { avatarUrl } : {}),
+                ...(needsName ? { displayName } : {}),
+              },
+            }
+          );
+        }
         result.updatedProfiles++;
       } else {
         result.updatedProfiles++;

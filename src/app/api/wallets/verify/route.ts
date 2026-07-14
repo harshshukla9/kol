@@ -5,6 +5,7 @@ import { connectDB } from "@/lib/db";
 import { Profile } from "@/lib/models/Profile";
 import { Wallet } from "@/lib/models/Wallet";
 import { createVerificationChallenge, verifyWalletSignature } from "@/lib/walletVerify";
+import { syncReferralAddress } from "@/lib/referral";
 
 export async function POST(request: Request) {
   const session = await auth();
@@ -76,6 +77,8 @@ export async function POST(request: Request) {
       },
       { upsert: true, new: true }
     );
+
+    await syncReferralAddress(profileId).catch(() => {});
 
     return NextResponse.json({ wallet });
   }

@@ -3,8 +3,18 @@ import { Profile } from "@/lib/models/Profile";
 import { PnlSnapshot } from "@/lib/models/PnlSnapshot";
 import { Wallet } from "@/lib/models/Wallet";
 import { LeaderboardTable, type LeaderboardEntry } from "@/components/LeaderboardTable";
+import { AnimatedNumber } from "@/components/AnimatedNumber";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { resolveTwitterAvatarUrl } from "@/lib/twitterAvatar";
+import { Trophy, Users, TrendingUp, Zap, X } from "lucide-react";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Leaderboard",
+  description:
+    "Hood Lens KOL leaderboard — ranked by on-chain PnL, win rate, and snipes on Robinhood Chain.",
+};
 
 interface LeaderboardPageProps {
   searchParams: Promise<{ sort?: string }>;
@@ -24,7 +34,6 @@ export default async function LeaderboardPage({ searchParams }: LeaderboardPageP
   ]);
   const walletCountMap = new Map(walletCounts.map((w) => [w._id.toString(), w.count]));
 
-  // Show all profiles that have at least one attached wallet (including sheet imports)
   let entries: LeaderboardEntry[] = profiles
     .filter((p) => (walletCountMap.get(p._id.toString()) ?? 0) > 0)
     .map((profile) => {
@@ -33,7 +42,7 @@ export default async function LeaderboardPage({ searchParams }: LeaderboardPageP
         rank: 0,
         username: profile.username,
         displayName: profile.displayName,
-        avatarUrl: profile.avatarUrl,
+        avatarUrl: resolveTwitterAvatarUrl(profile.username, profile.avatarUrl),
         totalPnlUsd: (snap?.totalRealizedPnlUsd ?? 0) + (snap?.totalUnrealizedPnlUsd ?? 0),
         winRatePct: snap?.winRatePct ?? 0,
         snipedCount: snap?.snipedCount ?? 0,
@@ -56,28 +65,111 @@ export default async function LeaderboardPage({ searchParams }: LeaderboardPageP
   entries = entries.map((e, i) => ({ ...e, rank: i + 1 }));
 
   const sortOptions = [
-    { key: "pnl", label: "Total PnL" },
-    { key: "winrate", label: "Win Rate" },
-    { key: "sniped", label: "Most Sniped" },
-  ];
+    { key: "pnl", label: "PnL", fullLabel: "Total PnL", icon: TrendingUp },
+    { key: "winrate", label: "Win %", fullLabel: "Win Rate", icon: Trophy },
+    { key: "sniped", label: "Sniped", fullLabel: "Most Sniped", icon: Zap },
+  ] as const;
+
+  const totalPnl = entries.reduce((sum, e) => sum + e.totalPnlUsd, 0);
+  const totalSnipes = entries.reduce((sum, e) => sum + e.snipedCount, 0);
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-3xl font-bold text-rh-lime">Leaderboard</h1>
-          <p className="text-rh-muted mt-1">
-            KOL wallets mapped from X profiles — ranked by on-chain performance
-          </p>
+    <div className="space-y-5 sm:space-y-6">
+      <div className="hl-panel-dark hl-panel-enter px-5 py-6 sm:px-8 sm:py-8">
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <div className="space-y-2.5">
+            <div className="animate-soft-pulse inline-flex items-center gap-2 rounded-full border border-rh-lime/25 bg-rh-lime/10 px-3 py-1 text-xs font-medium text-rh-lime">
+              <Trophy className="h-3.5 w-3.5" />
+              Live rankings
+            </div>
+            <h1 className="hl-brand animate-fade-up text-[22px] text-white sm:text-[28px]">
+              Leaderboard
+            </h1>
+            <p
+              className="animate-fade-up max-w-xl text-sm text-white/55 sm:text-[15px]"
+              style={{ animationDelay: "60ms" }}
+            >
+              Ranked by on-chain performance. Tap a name for their dashboard, or{" "}
+              <X className="inline h-3.5 w-3.5 translate-y-0.5" strokeWidth={2.5} /> for their X
+              profile.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-3 gap-2 sm:gap-3">
+            <div
+              className="hl-stat rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 sm:px-4"
+              style={{ animationDelay: "80ms" }}
+            >
+              <div className="flex items-center gap-1 text-[10px] text-white/45 sm:text-xs">
+                <Users className="h-3 w-3" /> KOLs
+              </div>
+              <p className="mt-1 hl-mono text-lg font-semibold text-white sm:text-xl">
+                <AnimatedNumber value={entries.length} format="int" delay={100} />
+              </p>
+            </div>
+            <div
+              className="hl-stat rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 sm:px-4"
+              style={{ animationDelay: "140ms" }}
+            >
+              <div className="flex items-center gap-1 text-[10px] text-white/45 sm:text-xs">
+                <TrendingUp className="h-3 w-3" /> PnL
+              </div>
+              <p
+                className={cn(
+                  "mt-1 hl-mono text-lg font-semibold sm:text-xl",
+                  totalPnl >= 0 ? "text-rh-lime" : "text-red-400"
+                )}
+              >
+                <AnimatedNumber
+                  value={totalPnl}
+                  format="usd-compact"
+                  delay={160}
+                  duration={1100}
+                />
+              </p>
+            </div>
+            <div
+              className="hl-stat rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 sm:px-4"
+              style={{ animationDelay: "200ms" }}
+            >
+              <div className="flex items-center gap-1 text-[10px] text-white/45 sm:text-xs">
+                <Zap className="h-3 w-3" /> Snipes
+              </div>
+              <p className="mt-1 hl-mono text-lg font-semibold text-white sm:text-xl">
+                <AnimatedNumber value={totalSnipes} format="int" delay={220} />
+              </p>
+            </div>
+          </div>
         </div>
-        <div className="flex gap-2">
-          {sortOptions.map((opt) => (
-            <Link key={opt.key} href={`/leaderboard?sort=${opt.key}`}>
-              <Button variant={sort === opt.key ? "default" : "outline"} size="sm">
-                {opt.label}
-              </Button>
-            </Link>
-          ))}
+
+        <div className="mt-6 flex flex-col gap-2 border-t border-white/10 pt-5 sm:flex-row sm:items-center sm:justify-between">
+          <p className="hl-mono text-[11px] text-white/45">Sort by</p>
+          <div
+            className="flex w-full gap-1 rounded-full border border-white/10 bg-white/5 p-1 sm:w-auto"
+            role="tablist"
+          >
+            {sortOptions.map((opt) => {
+              const active = sort === opt.key;
+              return (
+                <Link
+                  key={opt.key}
+                  href={`/leaderboard?sort=${opt.key}`}
+                  role="tab"
+                  aria-selected={active}
+                  className={cn(
+                    "inline-flex flex-1 items-center justify-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold transition-all sm:flex-none sm:px-4 sm:text-sm",
+                    active
+                      ? "bg-rh-lime text-rh-dark"
+                      : "text-white/55 hover:bg-white/10 hover:text-white"
+                  )}
+                >
+                  <opt.icon className="h-3.5 w-3.5" />
+                  <span className="sm:hidden">{opt.label}</span>
+                  <span className="hidden sm:inline">{opt.fullLabel}</span>
+                </Link>
+              );
+            })}
+          </div>
         </div>
       </div>
 

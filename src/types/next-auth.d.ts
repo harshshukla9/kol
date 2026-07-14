@@ -9,6 +9,8 @@ declare module "next-auth" {
       image?: string | null;
       username?: string;
       profileId?: string;
+      referralCode?: string;
+      referralPoints?: number;
     };
   }
 }

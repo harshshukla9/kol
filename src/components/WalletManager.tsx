@@ -2,14 +2,23 @@
 
 import { useState } from "react";
 import { useAccount, useSignMessage } from "wagmi";
-import { ConnectButton } from "@rainbow-me/rainbowkit";
 import { isAddress } from "viem";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { WalletBadge } from "./WalletBadge";
-import { truncateAddress } from "@/lib/utils";
+import { CustomConnectWallet } from "./CustomConnectWallet";
+import { cn, truncateAddress } from "@/lib/utils";
 import type { WalletVerification } from "@/lib/models/Wallet";
-import { RefreshCw, Plus, Loader2 } from "lucide-react";
+import {
+  RefreshCw,
+  Plus,
+  Loader2,
+  ShieldCheck,
+  Wallet,
+  AlertCircle,
+  Copy,
+  Check,
+} from "lucide-react";
 
 interface WalletItem {
   id: string;
@@ -29,6 +38,7 @@ export function WalletManager({ profileId, username, isOwner, wallets }: WalletM
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [syncingId, setSyncingId] = useState<string | null>(null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
   const { address, isConnected } = useAccount();
   const { signMessageAsync } = useSignMessage();
 
@@ -100,6 +110,7 @@ export function WalletManager({ profileId, username, isOwner, wallets }: WalletM
 
   async function handleSync(walletId: string) {
     setSyncingId(walletId);
+    setError(null);
     try {
       const res = await fetch(`/api/wallets/${walletId}/sync`, { method: "POST" });
       const data = await res.json();
@@ -112,21 +123,46 @@ export function WalletManager({ profileId, username, isOwner, wallets }: WalletM
     }
   }
 
+  async function handleCopy(walletId: string, addr: string) {
+    await navigator.clipboard.writeText(addr);
+    setCopiedId(walletId);
+    setTimeout(() => setCopiedId(null), 1500);
+  }
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap gap-2">
         {wallets.map((w) => (
           <div
             key={w.id}
-            className="flex items-center gap-2 rounded-full border border-rh-olive/30 bg-rh-dark/50 px-4 py-2"
+            className="group flex max-w-full items-center gap-2 rounded-full border border-hl-border bg-hl-surface px-3 py-2 transition-colors hover:border-rh-lime/30 sm:px-4"
           >
-            <span className="font-mono text-sm">{truncateAddress(w.address)}</span>
+            <Wallet className="h-3.5 w-3.5 shrink-0 text-rh-muted" />
+            <span className="truncate font-mono text-xs sm:text-sm">
+              {truncateAddress(w.address)}
+            </span>
             <WalletBadge verification={w.verification} />
+            <button
+              type="button"
+              onClick={() => handleCopy(w.id, w.address)}
+              className="rounded-md p-1 text-rh-muted transition-colors hover:text-rh-dark active:scale-90"
+              title="Copy address"
+            >
+              {copiedId === w.id ? (
+                <Check className="h-3.5 w-3.5 text-emerald-600" />
+              ) : (
+                <Copy className="h-3.5 w-3.5" />
+              )}
+            </button>
             {isOwner && (
               <button
+                type="button"
                 onClick={() => handleSync(w.id)}
                 disabled={syncingId === w.id}
-                className="text-rh-muted hover:text-rh-lime transition-colors"
+                className={cn(
+                  "rounded-md p-1 text-rh-muted transition-colors hover:text-rh-dark active:scale-90",
+                  syncingId === w.id && "text-rh-lime"
+                )}
                 title="Refresh wallet data"
               >
                 {syncingId === w.id ? (
@@ -139,43 +175,76 @@ export function WalletManager({ profileId, username, isOwner, wallets }: WalletM
           </div>
         ))}
         {wallets.length === 0 && (
-          <p className="text-sm text-rh-muted">No wallets attached yet</p>
+          <p className="flex items-center gap-2 text-sm text-rh-muted">
+            <Wallet className="h-4 w-4" />
+            No wallets attached yet
+          </p>
         )}
       </div>
 
-      <div className="rounded-2xl border border-rh-olive/20 bg-rh-card p-4 space-y-4">
-          <h3 className="text-sm font-semibold text-rh-lime">
-            {isOwner ? "Add Wallet" : "Suggest Wallet"}
-          </h3>
+      <div className="space-y-4 rounded-2xl border border-hl-border bg-rh-card p-4 sm:p-5">
+        <h3 className="flex items-center gap-2 text-sm font-semibold text-rh-dark">
+          {isOwner ? (
+            <>
+              <Plus className="h-4 w-4" /> Add Wallet
+            </>
+          ) : (
+            <>
+              <Wallet className="h-4 w-4" /> Suggest Wallet
+            </>
+          )}
+        </h3>
 
-          <div className="flex gap-2">
-            <Input
-              placeholder="0x..."
-              value={pasteAddress}
-              onChange={(e) => setPasteAddress(e.target.value)}
-              className="font-mono"
-            />
-            <Button onClick={handlePaste} disabled={loading}>
-              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
-              Paste
-            </Button>
-          </div>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <Input
+            placeholder="0x..."
+            value={pasteAddress}
+            onChange={(e) => setPasteAddress(e.target.value)}
+            className="font-mono"
+          />
+          <Button onClick={handlePaste} disabled={loading} className="shrink-0">
+            {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
+            Paste
+          </Button>
+        </div>
 
-          {isOwner && (
-            <div className="flex items-center gap-3">
-              <ConnectButton chainStatus="icon" showBalance={false} />
-              <Button variant="secondary" onClick={handleVerify} disabled={loading || !isConnected}>
-                Verify Ownership
+        {isOwner && (
+          <div className="space-y-3 rounded-xl border border-hl-border bg-hl-surface p-3 sm:p-4">
+            <p className="text-xs text-rh-muted">
+              Connect your wallet, then sign a message to mark it as{" "}
+              <span className="text-emerald-600">Verified</span>.
+            </p>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+              <CustomConnectWallet variant="full" className="w-full sm:w-auto" />
+              <Button
+                variant="secondary"
+                onClick={handleVerify}
+                disabled={loading || !isConnected}
+                className="w-full sm:w-auto"
+              >
+                <ShieldCheck className="h-4 w-4" />
+                {isConnected ? "Verify Ownership" : "Connect first"}
               </Button>
             </div>
-          )}
+            {isConnected && address && (
+              <p className="font-mono text-[11px] text-rh-muted">
+                Connected: {truncateAddress(address)}
+              </p>
+            )}
+          </div>
+        )}
 
-          {error && <p className="text-sm text-red-400">{error}</p>}
-          {!isOwner && (
-            <p className="text-xs text-rh-muted">
-              Suggested wallets go to pending review. Only @{username} can verify ownership.
-            </p>
-          )}
+        {error && (
+          <p className="flex items-start gap-2 text-sm text-red-600">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+            {error}
+          </p>
+        )}
+        {!isOwner && (
+          <p className="text-xs text-rh-muted">
+            Suggested wallets go to pending review. Only @{username} can verify ownership.
+          </p>
+        )}
       </div>
     </div>
   );

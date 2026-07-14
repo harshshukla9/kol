@@ -348,6 +348,16 @@ export async function rebuildPnlSnapshotForProfile(profileId: string) {
 
 export async function syncAllWallets(): Promise<{ total: number; synced: number }> {
   await connectDB();
+
+  // Backfill X avatars for sheet-imported profiles (best-effort)
+  try {
+    const { backfillMissingAvatars } = await import("@/lib/twitterAvatar");
+    const n = await backfillMissingAvatars();
+    if (n > 0) console.log(`Backfilled ${n} Twitter avatars`);
+  } catch (err) {
+    console.warn("Avatar backfill skipped:", err);
+  }
+
   const client = getPublicClient();
   const latestBlock = await client.getBlockNumber();
 

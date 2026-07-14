@@ -22,7 +22,8 @@ const AvatarImage = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <AvatarPrimitive.Image
     ref={ref}
-    className={cn("aspect-square h-full w-full", className)}
+    referrerPolicy="no-referrer"
+    className={cn("aspect-square h-full w-full object-cover", className)}
     {...props}
   />
 ));
@@ -35,7 +36,7 @@ const AvatarFallback = React.forwardRef<
   <AvatarPrimitive.Fallback
     ref={ref}
     className={cn(
-      "flex h-full w-full items-center justify-center rounded-full bg-rh-olive/30 text-rh-lime",
+      "flex h-full w-full items-center justify-center rounded-full bg-hl-green-soft text-hl-green-ink font-semibold",
       className
     )}
     {...props}

@@ -4,6 +4,7 @@ import { auth } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
 import { Wallet } from "@/lib/models/Wallet";
 import { Profile } from "@/lib/models/Profile";
+import { syncReferralAddress } from "@/lib/referral";
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -58,6 +59,10 @@ export async function POST(request: Request) {
     verification: finalVerification,
     addedBy,
   });
+
+  if (finalVerification !== "pending") {
+    await syncReferralAddress(profileId).catch(() => {});
+  }
 
   return NextResponse.json({ wallet }, { status: 201 });
 }

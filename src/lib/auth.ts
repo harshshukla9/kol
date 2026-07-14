@@ -2,6 +2,12 @@ import NextAuth from "next-auth";
 import Twitter from "next-auth/providers/twitter";
 import { connectDB } from "./db";
 import { Profile } from "./models/Profile";
+import {
+  applyReferral,
+  ensureReferralCode,
+  readReferralCodeFromCookie,
+  syncReferralAddress,
+} from "./referral";
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
   trustHost: true,
@@ -44,8 +50,10 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         xId: { $regex: /^sheet:/ },
       });
 
+      let profileDoc = null;
+
       if (sheetProfile) {
-        await Profile.findOneAndUpdate(
+        profileDoc = await Profile.findOneAndUpdate(
           { _id: sheetProfile._id },
           {
             $set: {
@@ -53,13 +61,18 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
               displayName: user.name ?? username,
               avatarUrl,
             },
-          }
+          },
+          { new: true }
         );
       } else {
-        await Profile.findOneAndUpdate(
+        profileDoc = await Profile.findOneAndUpdate(
           { xId: user.id },
           {
-            $setOnInsert: { xId: user.id },
+            $setOnInsert: {
+              xId: user.id,
+              referralPoints: 0,
+              referralCount: 0,
+            },
             $set: {
               username: normalizedUsername,
               displayName: user.name ?? username,
@@ -68,6 +81,24 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           },
           { upsert: true, new: true }
         );
+      }
+
+      if (profileDoc) {
+        if (profileDoc.referralPoints == null) profileDoc.referralPoints = 0;
+        if (profileDoc.referralCount == null) profileDoc.referralCount = 0;
+        await ensureReferralCode(profileDoc);
+        await syncReferralAddress(profileDoc._id);
+
+        // Apply pending referral cookie once the user is not already attributed
+        if (!profileDoc.referredBy) {
+          const refCode = await readReferralCodeFromCookie();
+          if (refCode) {
+            await applyReferral({
+              refereeProfileId: profileDoc._id.toString(),
+              referralCode: refCode,
+            }).catch(() => {});
+          }
+        }
       }
 
       return true;
@@ -85,6 +116,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         if (profile) {
           session.user.username = profile.username;
           session.user.profileId = profile._id.toString();
+          session.user.referralCode = profile.referralCode;
+          session.user.referralPoints = profile.referralPoints ?? 0;
         }
       }
       return session;
