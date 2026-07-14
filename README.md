@@ -1,8 +1,8 @@
-# Hood Lens
+# HoodKolScan
 
 Public dashboard mapping **KOL X/Twitter profiles → on-chain wallets** on [Robinhood Chain](https://docs.robinhood.com/chain/), with verified PnL, memecoin positions, sniped token detection, and referrals.
 
-**Hood Lens** — KOL wallet intelligence on Robinhood Chain.
+**HoodKolScan** — KOL wallet intelligence on Robinhood Chain.
 
 ## Tech Stack
 

@@ -12,6 +12,8 @@ import {
 } from "@/components/GeckoTerminalEmbed";
 import type { Metadata } from "next";
 
+export const dynamic = "force-dynamic";
+
 interface TokenPageProps {
   params: Promise<{ address: string }>;
 }
@@ -21,7 +23,7 @@ export async function generateMetadata({ params }: TokenPageProps): Promise<Meta
   const short = isAddress(address) ? truncateAddress(address, 6) : address;
   return {
     title: `Terminal ${short}`,
-    description: `GeckoTerminal chart for ${short} on Robinhood Chain — Hood Lens.`,
+    description: `GeckoTerminal chart for ${short} on Robinhood Chain — HoodKolScan.`,
   };
 }
 
@@ -57,7 +59,7 @@ export default async function TokenPage({ params }: TokenPageProps) {
               {truncateAddress(address, 8)}
             </p>
             <p className="max-w-xl text-sm text-white/45">
-              Live DEX chart on Robinhood Chain via CoinGecko GeckoTerminal, themed for Hood Lens.
+              Live DEX chart on Robinhood Chain via CoinGecko GeckoTerminal, themed for HoodKolScan.
               {launch?.launchSource ? (
                 <>
                   {" "}

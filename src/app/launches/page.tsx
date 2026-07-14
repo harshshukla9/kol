@@ -17,10 +17,12 @@ import {
 } from "lucide-react";
 import type { Metadata } from "next";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Launches",
   description:
-    "Memecoin launches on Robinhood Chain tracked by Hood Lens — KOL buyers, snipes, and PnL.",
+    "Memecoin launches on Robinhood Chain tracked by HoodKolScan — KOL buyers, snipes, and PnL.",
 };
 
 export default async function LaunchesPage() {
@@ -66,7 +68,7 @@ export default async function LaunchesPage() {
 
   return (
     <div className="space-y-5 sm:space-y-6">
-      <div className="hl-panel-dark hl-panel-enter px-5 py-6 sm:px-8 sm:py-8">
+      <div className="hl-panel-dark hl-panel-enter px-4 py-5 sm:px-8 sm:py-8">
         <div className="space-y-2">
           <div className="animate-soft-pulse inline-flex items-center gap-2 rounded-full border border-rh-lime/25 bg-rh-lime/10 px-3 py-1 text-xs font-medium text-rh-lime">
             <Rocket className="h-3.5 w-3.5" />
@@ -80,7 +82,7 @@ export default async function LaunchesPage() {
             style={{ animationDelay: "60ms" }}
           >
             Recent token launches on Robinhood Chain. Tap a trimmed address to open GeckoTerminal
-            in Hood Lens.
+            in HoodKolScan.
           </p>
         </div>
       </div>

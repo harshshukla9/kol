@@ -39,7 +39,7 @@ export function Providers({ children }: { children: ReactNode }) {
     <SessionProvider>
       <WagmiProvider config={wagmiConfig}>
         <QueryClientProvider client={queryClient}>
-          <RainbowKitProvider theme={hoodLensTheme} appInfo={{ appName: "Hood Lens" }}>
+          <RainbowKitProvider theme={hoodLensTheme} appInfo={{ appName: "HoodKolScan" }}>
             {children}
           </RainbowKitProvider>
         </QueryClientProvider>

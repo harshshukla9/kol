@@ -12,7 +12,7 @@ const HOOD_EMBED = {
   light_chart: "0",
   chart_type: "price",
   resolution: "15m",
-  /** Hood Lens black — no # */
+  /** HoodKolScan black — no # */
   bg_color: "0A0C0A",
 } as const;
 
@@ -36,7 +36,7 @@ export function geckoPoolUrl(poolAddress: string): string {
 }
 
 /**
- * Embeddable chart URL themed to Hood Lens (dark bg).
+ * Embeddable chart URL themed to HoodKolScan (dark bg).
  * Prefer pool when available — charts resolve better on pools.
  */
 export function geckoEmbedUrl(

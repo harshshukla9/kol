@@ -17,7 +17,7 @@ import {
 export default function HomePage() {
   return (
     <div className="space-y-6 sm:space-y-8">
-      {/* Matches hoodlens green hero */}
+      {/* Green hero */}
       <AnimateIn immediate variant="scale-in">
         <section className="overflow-hidden rounded-[16px] bg-rh-lime px-5 py-8 sm:rounded-[18px] sm:px-10 sm:py-11">
           <div className="mx-auto max-w-3xl">
@@ -112,7 +112,7 @@ export default function HomePage() {
                 step: "01",
                 icon: X,
                 title: "Sign in with X",
-                desc: "OAuth login creates your public Hood Lens profile.",
+                desc: "OAuth login creates your public HoodKolScan profile.",
               },
               {
                 step: "02",
@@ -186,7 +186,7 @@ export default function HomePage() {
       </section>
 
       <p className="hl-mono pb-2 text-center text-[12px] text-rh-muted">
-        Hood Lens · Powered by{" "}
+        HoodKolScan · Powered by{" "}
         <a
           href="https://docs.robinhood.com/chain/"
           target="_blank"

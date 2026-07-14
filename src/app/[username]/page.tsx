@@ -16,6 +16,8 @@ import { resolveTwitterAvatarUrl } from "@/lib/twitterAvatar";
 import type { Address } from "viem";
 import { X, Wallet as WalletIcon, LineChart, Layers, Crosshair, Clock } from "lucide-react";
 
+export const dynamic = "force-dynamic";
+
 interface ProfilePageProps {
   params: Promise<{ username: string }>;
 }

@@ -24,7 +24,7 @@ export function GeckoTerminalEmbed({
   tokenAddress,
   poolAddress,
   className,
-  heightClassName = "h-[min(72vh,720px)] min-h-[420px]",
+  heightClassName = "h-[min(62vh,560px)] min-h-[280px] sm:h-[min(72vh,720px)] sm:min-h-[420px]",
 }: GeckoTerminalEmbedProps) {
   const resource: GeckoResource = poolAddress ? "pools" : "tokens";
   const chartAddress = poolAddress ?? tokenAddress;

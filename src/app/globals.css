@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 :root {
-  /* Exact hoodlens.io tokens */
+  /* Brand color tokens */
   --hl-green: #03f748;
   --hl-green-hover: #2bf95f;
   --hl-green-soft: #e8fbe9;
@@ -314,6 +314,139 @@ h3 {
   color: var(--hl-green);
 }
 
+/** Top KOL banner — scrolls left → right */
+@keyframes marquee-ltr {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes ticker-bar-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ticker-sheen {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes ticker-chip-pop {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-1.5px);
+  }
+}
+
+@keyframes ticker-dot-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+}
+
+@keyframes ticker-trophy-spin {
+  0%,
+  100% {
+    transform: rotate(-8deg) scale(1);
+  }
+  50% {
+    transform: rotate(8deg) scale(1.12);
+  }
+}
+
+@keyframes ticker-glow-gold {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 10px 2px rgba(251, 191, 36, 0.2);
+  }
+}
+
+.hl-ticker-bar {
+  animation: ticker-bar-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hl-ticker-sheen {
+  background: linear-gradient(
+    105deg,
+    transparent 30%,
+    rgba(3, 247, 72, 0.07) 48%,
+    transparent 66%
+  );
+  background-size: 220% 100%;
+  animation: ticker-sheen 4.5s linear infinite;
+}
+
+.hl-ticker-badge {
+  animation: soft-pulse 2.4s ease-out infinite;
+}
+
+.hl-ticker-trophy {
+  animation: ticker-trophy-spin 2.2s ease-in-out infinite;
+}
+
+.hl-ticker-glow-gold {
+  animation: ticker-glow-gold 2s ease-in-out infinite;
+}
+
+.hl-ticker-chip {
+  animation: ticker-chip-pop 3.2s ease-in-out infinite;
+}
+
+.hl-ticker-dot {
+  animation: ticker-dot-pulse 1.6s ease-in-out infinite;
+}
+
+.hl-marquee-ltr {
+  animation: marquee-ltr 18s linear infinite;
+  will-change: transform;
+}
+
+@media (min-width: 640px) {
+  .hl-marquee-ltr {
+    animation-duration: 22s;
+  }
+}
+
+.hl-marquee-ltr:hover {
+  animation-play-state: paused;
+}
+
+/* Touch-friendly: avoid sticky hover pause traps on mobile */
+@media (hover: none) {
+  .hl-marquee-ltr:hover {
+    animation-play-state: running;
+  }
+
+  .hl-ticker-chip:hover {
+    transform: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-fade-up,
   .animate-fade-in,
@@ -326,6 +459,14 @@ h3 {
   .hl-stat,
   .win-rate-fill,
   .hl-shimmer,
+  .hl-marquee-ltr,
+  .hl-ticker-bar,
+  .hl-ticker-sheen,
+  .hl-ticker-badge,
+  .hl-ticker-trophy,
+  .hl-ticker-glow-gold,
+  .hl-ticker-chip,
+  .hl-ticker-dot,
   .interactive-card {
     animation: none !important;
     transition: none !important;

@@ -19,6 +19,10 @@ export interface ReferralLeaderboardEntry {
   xId: string;
 }
 
+function isDemoEntry(xId: string) {
+  return xId.startsWith("mock:") || xId.startsWith("sheet:");
+}
+
 function RankBadge({ rank }: { rank: number }) {
   if (rank === 1) {
     return (
@@ -77,20 +81,26 @@ export function ReferralLeaderboardTable({ entries }: { entries: ReferralLeaderb
               </Avatar>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5">
-                  <Link
-                    href={`/${e.username}`}
-                    className="truncate font-semibold text-white hover:text-rh-lime"
-                  >
-                    @{e.username}
-                  </Link>
-                  <a
-                    href={`https://x.com/${e.username}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-white/40 hover:text-white"
-                  >
-                    <X className="h-3.5 w-3.5" strokeWidth={2.5} />
-                  </a>
+                  {isDemoEntry(e.xId) ? (
+                    <span className="truncate font-semibold text-white">@{e.username}</span>
+                  ) : (
+                    <Link
+                      href={`/${e.username}`}
+                      className="truncate font-semibold text-white hover:text-rh-lime"
+                    >
+                      @{e.username}
+                    </Link>
+                  )}
+                  {!isDemoEntry(e.xId) && (
+                    <a
+                      href={`https://x.com/${e.username}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-white/40 hover:text-white"
+                    >
+                      <X className="h-3.5 w-3.5" strokeWidth={2.5} />
+                    </a>
+                  )}
                 </div>
                 <p className="hl-mono text-[10px] text-rh-lime">{e.referralCode}</p>
               </div>
@@ -169,20 +179,26 @@ export function ReferralLeaderboardTable({ entries }: { entries: ReferralLeaderb
                     </Avatar>
                     <div>
                       <div className="flex items-center gap-1.5">
-                        <Link
-                          href={`/${e.username}`}
-                          className="font-semibold text-white hover:text-rh-lime"
-                        >
-                          @{e.username}
-                        </Link>
-                        <a
-                          href={`https://x.com/${e.username}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-white/40 hover:text-white"
-                        >
-                          <X className="h-3.5 w-3.5" strokeWidth={2.5} />
-                        </a>
+                        {isDemoEntry(e.xId) ? (
+                          <span className="font-semibold text-white">@{e.username}</span>
+                        ) : (
+                          <Link
+                            href={`/${e.username}`}
+                            className="font-semibold text-white hover:text-rh-lime"
+                          >
+                            @{e.username}
+                          </Link>
+                        )}
+                        {!isDemoEntry(e.xId) && (
+                          <a
+                            href={`https://x.com/${e.username}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-white/40 hover:text-white"
+                          >
+                            <X className="h-3.5 w-3.5" strokeWidth={2.5} />
+                          </a>
+                        )}
                       </div>
                       <p className="text-xs text-white/40">{e.displayName}</p>
                     </div>
@@ -190,7 +206,9 @@ export function ReferralLeaderboardTable({ entries }: { entries: ReferralLeaderb
                 </td>
                 <td className="hl-mono px-4 py-3.5 text-xs text-rh-lime">{e.referralCode}</td>
                 <td className="hl-mono px-4 py-3.5 text-xs text-white/40">
-                  {e.xId.startsWith("sheet:") ? "—" : truncateAddress(e.xId, 4)}
+                  {e.xId.startsWith("sheet:") || e.xId.startsWith("mock:")
+                    ? "—"
+                    : truncateAddress(e.xId, 4)}
                 </td>
                 <td className="hl-mono px-4 py-3.5 text-xs text-white/40">
                   {e.referralAddress ? truncateAddress(e.referralAddress) : "—"}

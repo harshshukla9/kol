@@ -244,7 +244,7 @@ export function LeaderboardTable({ entries, sortBy }: LeaderboardTableProps) {
               <div
                 key={entry.username}
                 className={cn(
-                  "lb-podium group relative overflow-hidden rounded-2xl border border-white/10 bg-rh-dark p-4 transition-all duration-300 sm:p-5",
+                  "lb-podium group relative overflow-hidden rounded-2xl border border-white/10 bg-rh-dark p-3.5 transition-all duration-300 sm:p-5",
                   "hover:-translate-y-1 hover:border-rh-lime/40 hover:shadow-[0_12px_32px_rgba(3,247,72,0.08)]",
                   isFirst
                     ? "order-first border-rh-lime/40 sm:order-2 sm:-mt-1"
@@ -293,7 +293,10 @@ export function LeaderboardTable({ entries, sortBy }: LeaderboardTableProps) {
                   <Link href={`/${entry.username}`} className="block">
                     <p
                       className={cn(
-                        "hl-mono text-lg font-bold sm:text-xl",
+                        "hl-mono font-bold tracking-tight",
+                        isFirst
+                          ? "text-[1.35rem] leading-tight sm:text-4xl"
+                          : "text-[1.2rem] leading-tight sm:text-3xl",
                         entry.totalPnlUsd >= 0 ? "text-rh-lime" : "text-red-400"
                       )}
                     >
@@ -304,7 +307,7 @@ export function LeaderboardTable({ entries, sortBy }: LeaderboardTableProps) {
                         duration={1000}
                       />
                     </p>
-                    <div className="mt-1 flex flex-wrap items-center justify-center gap-2 text-xs text-white/45 sm:gap-3">
+                    <div className="mt-2 flex flex-wrap items-center justify-center gap-2 text-xs text-white/55 sm:gap-3 sm:text-base">
                       <span>
                         <AnimatedNumber
                           value={entry.winRatePct}

@@ -4,6 +4,7 @@ import { connectDB } from "./db";
 import { Profile, type IProfile } from "./models/Profile";
 import { Referral } from "./models/Referral";
 import { Wallet } from "./models/Wallet";
+import { MOCK_REFERRAL_LEADERBOARD } from "./mockReferralLeaderboard";
 import type { Types } from "mongoose";
 
 export const REF_COOKIE = "kol_ref";
@@ -188,7 +189,7 @@ export async function getReferralLeaderboard(limit = 100): Promise<ReferralLeade
     .limit(limit)
     .lean();
 
-  return profiles.map((p, i) => ({
+  const real: ReferralLeaderboardEntry[] = profiles.map((p, i) => ({
     rank: i + 1,
     username: p.username,
     displayName: p.displayName,
@@ -199,6 +200,30 @@ export async function getReferralLeaderboard(limit = 100): Promise<ReferralLeade
     referralAddress: p.referralAddress,
     xId: p.xId,
   }));
+
+  const realNames = new Set(real.map((e) => e.username.toLowerCase()));
+  const mocks: ReferralLeaderboardEntry[] = MOCK_REFERRAL_LEADERBOARD.filter(
+    (m) => !realNames.has(m.username.toLowerCase())
+  ).map((m) => ({
+    rank: 0,
+    username: m.username,
+    displayName: m.displayName,
+    avatarUrl: m.avatarUrl,
+    referralCode: m.referralCode,
+    referralPoints: m.referralPoints,
+    referralCount: m.referralCount,
+    referralAddress: m.referralAddress,
+    xId: m.xId,
+  }));
+
+  return [...real, ...mocks]
+    .sort((a, b) => {
+      if (b.referralPoints !== a.referralPoints) return b.referralPoints - a.referralPoints;
+      if (b.referralCount !== a.referralCount) return b.referralCount - a.referralCount;
+      return a.username.localeCompare(b.username);
+    })
+    .slice(0, limit)
+    .map((e, i) => ({ ...e, rank: i + 1 }));
 }
 
 export async function getProfileReferralStats(profileId: string) {
