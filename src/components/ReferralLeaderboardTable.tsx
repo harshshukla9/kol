@@ -5,7 +5,21 @@ import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { AnimatedNumber } from "./AnimatedNumber";
 import { resolveTwitterAvatarUrl } from "@/lib/twitterAvatarUrl";
 import { truncateAddress } from "@/lib/utils";
-import { Coins, Gift, Medal, Trophy, Users, X } from "lucide-react";
+import { Coins, Gift, Medal, Sparkles, Trophy, Users, X } from "lucide-react";
+
+function TokenDistributionNotice() {
+  return (
+    <div className="hl-panel-dark flex gap-3 px-4 py-3.5 sm:items-center sm:px-5">
+      <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-rh-lime/30 bg-rh-lime/10 text-rh-lime sm:mt-0">
+        <Sparkles className="h-4 w-4" />
+      </div>
+      <p className="text-sm leading-relaxed text-white/70 sm:text-[15px]">
+        Tokens will be distributed to the community after token launch —{" "}
+        <span className="font-semibold text-rh-lime">make sure you&apos;re on top</span>.
+      </p>
+    </div>
+  );
+}
 
 export interface ReferralLeaderboardEntry {
   rank: number;
@@ -48,19 +62,24 @@ function RankBadge({ rank }: { rank: number }) {
 export function ReferralLeaderboardTable({ entries }: { entries: ReferralLeaderboardEntry[] }) {
   if (entries.length === 0) {
     return (
-      <div className="hl-panel-dark px-6 py-14 text-center">
-        <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-rh-lime/15 text-rh-lime">
-          <Gift className="h-5 w-5" />
+      <div className="space-y-3">
+        <TokenDistributionNotice />
+        <div className="hl-panel-dark px-6 py-14 text-center">
+          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-rh-lime/15 text-rh-lime">
+            <Gift className="h-5 w-5" />
+          </div>
+          <p className="font-medium text-white">No referrals yet</p>
+          <p className="mt-1 text-sm text-white/45">
+            Be the first to invite friends and climb the board.
+          </p>
         </div>
-        <p className="font-medium text-white">No referrals yet</p>
-        <p className="mt-1 text-sm text-white/45">
-          Be the first to invite friends and climb the board.
-        </p>
       </div>
     );
   }
 
   return (
+    <div className="space-y-3">
+      <TokenDistributionNotice />
     <div className="hl-panel-dark hl-panel-enter overflow-hidden p-0">
       {/* Mobile */}
       <div className="space-y-3 p-3 md:hidden">
@@ -235,6 +254,7 @@ export function ReferralLeaderboardTable({ entries }: { entries: ReferralLeaderb
           </tbody>
         </table>
       </div>
+    </div>
     </div>
   );
 }
