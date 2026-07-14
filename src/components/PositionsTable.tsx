@@ -31,15 +31,18 @@ interface PositionsTableProps {
   positions: PositionRow[];
 }
 
+const darkBadge =
+  "border-white/10 bg-white/10 text-white/80 [&]:border-white/10";
+
 export function PositionsTable({ positions }: PositionsTableProps) {
   const [filter, setFilter] = useState<"all" | "open" | "closed">("all");
 
   if (positions.length === 0) {
     return (
-      <div className="rounded-2xl border border-dashed border-hl-border bg-white px-6 py-12 text-center">
-        <Layers className="mx-auto mb-3 h-8 w-8 text-neutral-300" />
-        <p className="font-medium">No positions indexed yet</p>
-        <p className="mt-1 text-sm text-rh-muted">Connect a wallet and sync to see trades.</p>
+      <div className="hl-panel-dark px-6 py-12 text-center">
+        <Layers className="mx-auto mb-3 h-8 w-8 text-white/30" />
+        <p className="font-medium text-white">No positions indexed yet</p>
+        <p className="mt-1 text-sm text-white/45">Connect a wallet and sync to see trades.</p>
       </div>
     );
   }
@@ -49,7 +52,7 @@ export function PositionsTable({ positions }: PositionsTableProps) {
 
   return (
     <div className="space-y-3">
-      <div className="flex w-fit gap-1 rounded-full border border-hl-border bg-rh-card p-1">
+      <div className="flex w-fit gap-1 rounded-full border border-white/10 bg-rh-dark p-1">
         {(["all", "open", "closed"] as const).map((key) => (
           <button
             key={key}
@@ -59,7 +62,7 @@ export function PositionsTable({ positions }: PositionsTableProps) {
               "rounded-full px-3.5 py-1.5 text-xs font-medium capitalize transition-all active:scale-95",
               filter === key
                 ? "bg-rh-lime text-rh-dark"
-                : "text-rh-muted hover:bg-hl-surface hover:text-rh-foreground"
+                : "text-white/50 hover:bg-white/10 hover:text-white"
             )}
           >
             {key}
@@ -72,7 +75,7 @@ export function PositionsTable({ positions }: PositionsTableProps) {
         {filtered.map((pos, i) => (
           <div
             key={pos.id}
-            className="interactive-card animate-fade-up rounded-2xl border border-hl-border bg-rh-card p-4"
+            className="animate-fade-up rounded-2xl border border-white/10 bg-rh-dark p-4"
             style={{ animationDelay: `${Math.min(i, 12) * 35}ms` }}
           >
             <div className="flex items-start justify-between gap-3">
@@ -80,12 +83,15 @@ export function PositionsTable({ positions }: PositionsTableProps) {
                 <div className="flex flex-wrap items-center gap-2">
                   <Link
                     href={`/token/${pos.tokenMint}`}
-                    className="font-semibold text-rh-dark transition-colors hover:text-hl-green-ink"
+                    className="font-semibold text-white transition-colors hover:text-rh-lime"
                   >
                     {pos.tokenSymbol}
                   </Link>
                   {pos.isSniped && (
-                    <Badge variant="sniped" className="gap-1">
+                    <Badge
+                      variant="sniped"
+                      className="gap-1 border-violet-400/30 bg-violet-400/15 text-violet-200"
+                    >
                       <Crosshair className="h-3 w-3" />
                       Sniped
                     </Badge>
@@ -94,23 +100,32 @@ export function PositionsTable({ positions }: PositionsTableProps) {
                 <TokenAddressLink
                   address={pos.tokenMint}
                   chars={4}
-                  className="mt-1 text-xs text-rh-muted hover:text-rh-lime"
+                  className="mt-1 text-xs text-white/45 hover:text-rh-lime"
                   showIcon={false}
                 />
               </div>
-              <Badge variant={pos.status === "open" ? "default" : "pending"}>{pos.status}</Badge>
+              <Badge
+                variant={pos.status === "open" ? "default" : "pending"}
+                className={
+                  pos.status === "open"
+                    ? "border-rh-lime/30 bg-rh-lime/15 text-rh-lime"
+                    : darkBadge
+                }
+              >
+                {pos.status}
+              </Badge>
             </div>
 
             <div className="mt-3 grid grid-cols-2 gap-2 text-sm">
-              <div className="rounded-xl bg-hl-surface px-3 py-2">
-                <p className="text-[10px] uppercase text-rh-muted">Entry</p>
-                <p>
+              <div className="rounded-xl bg-white/5 px-3 py-2">
+                <p className="text-[10px] uppercase text-white/40">Entry</p>
+                <p className="hl-mono text-white">
                   <AnimatedNumber value={pos.avgEntryPrice} format="usd" delay={Math.min(i, 12) * 35} />
                 </p>
               </div>
-              <div className="rounded-xl bg-hl-surface px-3 py-2">
-                <p className="text-[10px] uppercase text-rh-muted">Current</p>
-                <p>
+              <div className="rounded-xl bg-white/5 px-3 py-2">
+                <p className="text-[10px] uppercase text-white/40">Current</p>
+                <p className="hl-mono text-white">
                   <AnimatedNumber
                     value={pos.currentPrice}
                     format="usd"
@@ -118,12 +133,12 @@ export function PositionsTable({ positions }: PositionsTableProps) {
                   />
                 </p>
               </div>
-              <div className="rounded-xl bg-hl-surface px-3 py-2">
-                <p className="text-[10px] uppercase text-rh-muted">PnL</p>
+              <div className="rounded-xl bg-white/5 px-3 py-2">
+                <p className="text-[10px] uppercase text-white/40">PnL</p>
                 <p
                   className={cn(
                     "flex items-center gap-1 font-semibold",
-                    pos.pnlUsd >= 0 ? "text-emerald-600" : "text-red-600"
+                    pos.pnlUsd >= 0 ? "text-rh-lime" : "text-red-400"
                   )}
                 >
                   {pos.pnlUsd >= 0 ? (
@@ -137,7 +152,7 @@ export function PositionsTable({ positions }: PositionsTableProps) {
                     delay={Math.min(i, 12) * 35 + 60}
                   />
                 </p>
-                <p className="text-xs text-rh-muted">
+                <p className="text-xs text-white/45">
                   <AnimatedNumber
                     value={pos.pnlPct}
                     format="pct"
@@ -145,9 +160,9 @@ export function PositionsTable({ positions }: PositionsTableProps) {
                   />
                 </p>
               </div>
-              <div className="rounded-xl bg-hl-surface px-3 py-2">
-                <p className="text-[10px] uppercase text-rh-muted">Size</p>
-                <p>
+              <div className="rounded-xl bg-white/5 px-3 py-2">
+                <p className="text-[10px] uppercase text-white/40">Size</p>
+                <p className="hl-mono text-white">
                   <AnimatedNumber
                     value={pos.holdingSize}
                     format="int"
@@ -161,27 +176,27 @@ export function PositionsTable({ positions }: PositionsTableProps) {
       </div>
 
       {/* Desktop table */}
-      <div className="hidden overflow-hidden rounded-2xl border border-hl-border bg-rh-card md:block">
+      <div className="hl-panel-dark hidden overflow-hidden p-0 md:block">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-hl-border">
-                <th className="h-11 px-4 text-left text-xs font-semibold uppercase tracking-wider text-rh-muted">
+              <tr className="border-b border-white/10">
+                <th className="h-11 px-4 text-left text-xs font-semibold uppercase tracking-wider text-white/40">
                   Token
                 </th>
-                <th className="h-11 px-4 text-left text-xs font-semibold uppercase tracking-wider text-rh-muted">
+                <th className="h-11 px-4 text-left text-xs font-semibold uppercase tracking-wider text-white/40">
                   Entry
                 </th>
-                <th className="h-11 px-4 text-left text-xs font-semibold uppercase tracking-wider text-rh-muted">
+                <th className="h-11 px-4 text-left text-xs font-semibold uppercase tracking-wider text-white/40">
                   Current
                 </th>
-                <th className="h-11 px-4 text-left text-xs font-semibold uppercase tracking-wider text-rh-muted">
+                <th className="h-11 px-4 text-left text-xs font-semibold uppercase tracking-wider text-white/40">
                   PnL
                 </th>
-                <th className="h-11 px-4 text-left text-xs font-semibold uppercase tracking-wider text-rh-muted">
+                <th className="h-11 px-4 text-left text-xs font-semibold uppercase tracking-wider text-white/40">
                   Size
                 </th>
-                <th className="h-11 px-4 text-left text-xs font-semibold uppercase tracking-wider text-rh-muted">
+                <th className="h-11 px-4 text-left text-xs font-semibold uppercase tracking-wider text-white/40">
                   Status
                 </th>
               </tr>
@@ -190,19 +205,22 @@ export function PositionsTable({ positions }: PositionsTableProps) {
               {filtered.map((pos) => (
                 <tr
                   key={pos.id}
-                  className="group border-b border-hl-border/10 transition-colors hover:bg-hl-surface"
+                  className="group border-b border-white/[0.06] transition-colors hover:bg-white/[0.04]"
                 >
                   <td className="px-4 py-3.5">
                     <div className="flex flex-col gap-0.5">
                       <div className="flex items-center gap-2">
                         <Link
                           href={`/token/${pos.tokenMint}`}
-                          className="font-semibold text-rh-dark transition-colors hover:text-hl-green-ink"
+                          className="font-semibold text-white transition-colors hover:text-rh-lime"
                         >
                           {pos.tokenSymbol}
                         </Link>
                         {pos.isSniped && (
-                          <Badge variant="sniped" className="gap-1">
+                          <Badge
+                            variant="sniped"
+                            className="gap-1 border-violet-400/30 bg-violet-400/15 text-violet-200"
+                          >
                             <Crosshair className="h-3 w-3" />
                             Sniped
                           </Badge>
@@ -210,24 +228,24 @@ export function PositionsTable({ positions }: PositionsTableProps) {
                       </div>
                       <Link
                         href={`/token/${pos.tokenMint}`}
-                        className="hl-mono text-[11px] text-rh-muted transition-colors hover:text-rh-lime"
+                        className="hl-mono text-[11px] text-white/40 transition-colors hover:text-rh-lime"
                         title={pos.tokenMint}
                       >
                         {truncateAddress(pos.tokenMint, 4)}
                       </Link>
                     </div>
                   </td>
-                  <td className="px-4 py-3.5">
+                  <td className="hl-mono px-4 py-3.5 text-white/80">
                     <AnimatedNumber value={pos.avgEntryPrice} format="usd" />
                   </td>
-                  <td className="px-4 py-3.5">
+                  <td className="hl-mono px-4 py-3.5 text-white/80">
                     <AnimatedNumber value={pos.currentPrice} format="usd" />
                   </td>
                   <td className="px-4 py-3.5">
                     <span
                       className={cn(
                         "inline-flex items-center gap-1 font-semibold",
-                        pos.pnlUsd >= 0 ? "text-emerald-600" : "text-red-600"
+                        pos.pnlUsd >= 0 ? "text-rh-lime" : "text-red-400"
                       )}
                     >
                       {pos.pnlUsd >= 0 ? (
@@ -239,11 +257,19 @@ export function PositionsTable({ positions }: PositionsTableProps) {
                       <AnimatedNumber value={pos.pnlPct} format="pct" />)
                     </span>
                   </td>
-                  <td className="px-4 py-3.5">
+                  <td className="hl-mono px-4 py-3.5 text-white/80">
                     <AnimatedNumber value={pos.holdingSize} format="int" />
                   </td>
                   <td className="px-4 py-3.5">
-                    <Badge variant={pos.status === "open" ? "default" : "pending"} className="gap-1">
+                    <Badge
+                      variant={pos.status === "open" ? "default" : "pending"}
+                      className={cn(
+                        "gap-1",
+                        pos.status === "open"
+                          ? "border-rh-lime/30 bg-rh-lime/15 text-rh-lime"
+                          : darkBadge
+                      )}
+                    >
                       <CircleDot className="h-3 w-3" />
                       {pos.status}
                     </Badge>

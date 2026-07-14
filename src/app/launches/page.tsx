@@ -143,7 +143,12 @@ export default async function LaunchesPage() {
                         <Link key={k.username} href={`/${k.username}`}>
                           <Badge
                             variant={k.totalPnl >= 0 ? "verified" : "destructive"}
-                            className="transition-transform active:scale-95 hover:scale-105"
+                            className={cn(
+                              "transition-transform active:scale-95 hover:scale-105",
+                              k.totalPnl >= 0
+                                ? "border-emerald-400/30 bg-emerald-400/15 text-emerald-300"
+                                : "border-rose-400/30 bg-rose-400/15 text-rose-300"
+                            )}
                           >
                             @{k.username}
                           </Badge>
@@ -200,7 +205,12 @@ export default async function LaunchesPage() {
                           <Link key={k.username} href={`/${k.username}`}>
                             <Badge
                               variant={k.totalPnl >= 0 ? "verified" : "destructive"}
-                              className="transition-transform hover:scale-105"
+                              className={cn(
+                                "transition-transform hover:scale-105",
+                                k.totalPnl >= 0
+                                  ? "border-emerald-400/30 bg-emerald-400/15 text-emerald-300"
+                                  : "border-rose-400/30 bg-rose-400/15 text-rose-300"
+                              )}
                             >
                               @{k.username}
                             </Badge>
