@@ -1,26 +1,52 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --rh-dark: #1C180C;
+  --rh-lime: #CCFF00;
+  --rh-olive: #7B910F;
+  --rh-card: #252015;
+  --rh-muted: #9CA882;
+  --rh-foreground: #F5F5F0;
+  --background: var(--rh-dark);
+  --foreground: var(--rh-foreground);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-rh-dark: var(--rh-dark);
+  --color-rh-lime: var(--rh-lime);
+  --color-rh-olive: var(--rh-olive);
+  --color-rh-card: var(--rh-card);
+  --color-rh-muted: var(--rh-muted);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  min-height: 100vh;
+}
+
+/* Robinhood-inspired gradient background */
+.rh-gradient {
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -20%, rgba(204, 255, 0, 0.12), transparent),
+    radial-gradient(ellipse 60% 40% at 100% 0%, rgba(123, 145, 15, 0.08), transparent),
+    var(--rh-dark);
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--rh-dark);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--rh-olive);
+  border-radius: 3px;
 }

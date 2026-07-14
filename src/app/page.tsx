@@ -1,65 +1,117 @@
-import Image from "next/image";
+import Link from "next/link";
+import { signIn } from "@/lib/auth";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { ArrowRight, BarChart3, Shield, Zap, Wallet } from "lucide-react";
 
-export default function Home() {
+export default function HomePage() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
+    <div className="space-y-16">
+      {/* Hero */}
+      <section className="relative py-16 text-center">
+        <div className="mx-auto max-w-3xl space-y-6">
+          <div className="inline-flex items-center gap-2 rounded-full border border-rh-lime/30 bg-rh-lime/10 px-4 py-1.5 text-sm text-rh-lime">
+            <span className="h-2 w-2 rounded-full bg-rh-lime animate-pulse" />
+            Built for Robinhood Chain
+          </div>
+          <h1 className="text-5xl font-bold tracking-tight text-rh-foreground md:text-6xl">
+            Track KOL Wallet{" "}
+            <span className="text-rh-lime">PnL</span>
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          <p className="text-lg text-rh-muted max-w-2xl mx-auto">
+            Map X/Twitter profiles to on-chain wallets on Robinhood Chain. See verified PnL,
+            memecoin positions, and sniped tokens — all in one public dashboard.
           </p>
+          <div className="flex flex-wrap items-center justify-center gap-4">
+            <form
+              action={async () => {
+                "use server";
+                await signIn("twitter");
+              }}
+            >
+              <Button size="lg" type="submit">
+                Sign in with X
+                <ArrowRight className="h-4 w-4" />
+              </Button>
+            </form>
+            <Link href="/leaderboard">
+              <Button variant="secondary" size="lg">
+                View Leaderboard
+              </Button>
+            </Link>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
+      </section>
+
+      {/* Features */}
+      <section className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+        {[
+          {
+            icon: Wallet,
+            title: "Wallet Mapping",
+            desc: "Paste or verify wallets via EIP-191 signature. Verified badges for proven ownership.",
+          },
+          {
+            icon: BarChart3,
+            title: "PnL Engine",
+            desc: "FIFO realized/unrealized PnL from DEX swap logs indexed directly on-chain.",
+          },
+          {
+            icon: Zap,
+            title: "Snipe Detection",
+            desc: "Flag tokens bought within minutes of pool creation — catch early alpha.",
+          },
+          {
+            icon: Shield,
+            title: "Transparent",
+            desc: "Pasted vs verified wallets are always labeled. No blending unverified stats.",
+          },
+        ].map((feature) => (
+          <Card key={feature.title} className="hover:border-rh-lime/40 transition-colors">
+            <CardContent className="pt-6 space-y-3">
+              <feature.icon className="h-8 w-8 text-rh-lime" />
+              <h3 className="font-semibold text-rh-lime">{feature.title}</h3>
+              <p className="text-sm text-rh-muted">{feature.desc}</p>
+            </CardContent>
+          </Card>
+        ))}
+      </section>
+
+      {/* How it works */}
+      <section className="rounded-3xl border border-rh-olive/20 bg-rh-card p-8 md:p-12">
+        <h2 className="text-2xl font-bold text-rh-lime mb-8 text-center">How It Works</h2>
+        <div className="grid gap-8 md:grid-cols-3">
+          {[
+            { step: "01", title: "Sign in with X", desc: "OAuth login creates your public KOL profile dashboard." },
+            { step: "02", title: "Attach Wallets", desc: "Paste an address or connect MetaMask and sign to verify ownership." },
+            { step: "03", title: "Track Performance", desc: "Background indexer syncs swaps, computes PnL, and detects snipes." },
+          ].map((item) => (
+            <div key={item.step} className="text-center space-y-3">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-rh-lime text-rh-dark font-bold">
+                {item.step}
+              </div>
+              <h3 className="font-semibold">{item.title}</h3>
+              <p className="text-sm text-rh-muted">{item.desc}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Brand footer note */}
+      <section className="text-center text-xs text-rh-muted pb-8">
+        <p>
+          Powered by{" "}
           <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
+            href="https://docs.robinhood.com/chain/"
             target="_blank"
             rel="noopener noreferrer"
+            className="text-rh-lime hover:underline"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+            Robinhood Chain
+          </a>{" "}
+          — EVM-compatible L2 on Arbitrum Orbit · Chain ID 4663 (mainnet)
+        </p>
+      </section>
     </div>
   );
 }

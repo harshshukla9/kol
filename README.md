@@ -1,36 +1,78 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# KOL Wallet PnL Mapper
 
-## Getting Started
+Public dashboard mapping **KOL X/Twitter profiles → on-chain wallets** on [Robinhood Chain](https://docs.robinhood.com/chain/), with verified PnL, memecoin positions, and sniped token detection.
 
-First, run the development server:
+## Tech Stack
+
+- **Next.js 16** (App Router, RSC, Server Actions)
+- **MongoDB** (Atlas) via Mongoose
+- **NextAuth.js v5** — X (Twitter) OAuth 2.0
+- **wagmi + viem + RainbowKit** — EVM wallet connect (EIP-191 signatures)
+- **Robinhood Chain** mainnet (Chain ID `4663`, Arbitrum Orbit L2)
+- **Tailwind CSS + shadcn/ui** — Robinhood-inspired dark theme (`#CCFF00`, `#1C180C`, `#7B910F`)
+- **Recharts** — PnL charts
+- **Vercel** — hosting + cron jobs
+
+## Quick Start
 
 ```bash
+cp .env.local.example .env.local
+# Fill in MONGODB_URI, NEXTAUTH_SECRET, TWITTER_CLIENT_ID/SECRET, WALLETCONNECT_PROJECT_ID
+
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Environment Variables
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+See [`.env.local.example`](.env.local.example) for the full list. Key values:
 
-## Learn More
+| Variable | Description |
+|---|---|
+| `MONGODB_URI` | MongoDB Atlas connection string |
+| `TWITTER_CLIENT_ID` / `TWITTER_CLIENT_SECRET` | X OAuth 2.0 app credentials |
+| `CHAIN_RPC_URL` | `https://rpc.mainnet.chain.robinhood.com` (default) |
+| `CHAIN_ID` | `4663` (mainnet) |
+| `DEX_ROUTER_ADDRESS` / `DEX_FACTORY_ADDRESS` | Uniswap V2 on mainnet (pre-filled in `.env.local.example`) |
+| `CRON_SECRET` | Protects `/api/cron/sync-wallets` |
 
-To learn more about Next.js, take a look at the following resources:
+## Features
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- **X Login** — OAuth creates a public KOL profile
+- **Wallet Paste** — Community-sourced addresses with `Pasted` badge
+- **Wallet Verify** — EIP-191 `personal_sign` → `Verified ✓` badge
+- **PnL Engine** — FIFO ledger from DEX swap logs via `eth_getLogs`
+- **Snipe Detection** — Flags buys within `SNIPE_WINDOW_SECONDS` of pool creation
+- **Leaderboard** — Ranked by total PnL, win rate, or sniped count
+- **Cron Sync** — Every 15 min via Vercel Cron
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Project Structure
 
-## Deploy on Vercel
+```
+src/
+  app/                  # Pages + API routes
+  components/           # UI components
+  lib/
+    models/             # Mongoose schemas
+    chain/              # viem client, swap parser, PnL engine
+    auth.ts             # NextAuth config
+  providers/            # wagmi + RainbowKit + Session
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Deploy
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+# Vercel
+vercel deploy
+
+# Set all env vars in Vercel dashboard
+# Cron job runs automatically via vercel.json
+```
+
+## Chain Reference
+
+- [Robinhood Chain Docs](https://docs.robinhood.com/chain/)
+- Mainnet RPC: `https://rpc.mainnet.chain.robinhood.com`
+- Explorer: `https://robinhoodchain.blockscout.com`
